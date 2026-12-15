@@ -1,8 +1,9 @@
+
 import os
 
-class Config(object):
-    BOT_TOKEN = os.environ.get("BOT_TOKEN")
-    API_ID = int(os.environ.get("API_ID"))
-    API_HASH = os.environ.get("API_HASHf")
-    AUTH_USERS = os.environ.get("AUTH_USERS")
-
+class Config:
+    BOT_TOKEN = os.environ["BOT_TOKEN"]
+    API_ID = int(os.environ["API_ID"])
+    API_HASH = os.environ["API_HASH"]
+    AUTH_USERS = os.environ.get("AUTH_USERS", "")
+    
