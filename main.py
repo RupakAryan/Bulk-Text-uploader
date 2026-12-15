@@ -22,6 +22,7 @@ import logging
 import os
 import sys
 from config import Config
+from text_links import parse_links
 from KHABAR.get_video_info import get_video_attributes, get_video_thumb
 import re
 from pyrogram.types import (InlineQueryResultArticle, InputTextMessageContent,
@@ -33,6 +34,7 @@ from dotenv import load_dotenv
 load_dotenv()
 os.makedirs("./downloads", exist_ok=True)
 
+Config.validate()
 bot = Client("bot", bot_token=Config.BOT_TOKEN, api_id=Config.API_ID, api_hash=Config.API_HASH)
 async def exec(cmd):
   proc = await asyncio.create_subprocess_exec(*cmd,
@@ -113,9 +115,7 @@ async def account_login(bot: Client, m: Message):
         with open(x, "r") as f:
             content = f.read()
         content = content.split("\n")
-        links = []
-        for i in content:
-            links.append(i.split(":", 1))
+        links = parse_links("\n".join(content))
         os.remove(x)
         # print(len(links))
     except:
@@ -148,7 +148,7 @@ async def account_login(bot: Client, m: Message):
         getstatusoutput(f"wget '{thumb}' -O 'thumb.jpg'")
         thumb = "thumb.jpg"
     else:
-        thumb == "no"
+        thumb = "no"
     if raw_text =='0':
         count =1
     else:       
@@ -159,6 +159,7 @@ async def account_login(bot: Client, m: Message):
         name = links[i][0].replace("\t", "").replace(":", "").replace("/", "").replace("+", "").replace("#", "").replace("|", "").replace("@","").replace("*","").replace(".","").strip()
       except IndexError:
         pass
+      ytf = f"b[height<={vid_format}]/bv[height<={vid_format}]+ba/b"
       command_to_exec = [
               "yt-dlp",
               "--no-warnings",
@@ -184,7 +185,7 @@ async def account_login(bot: Client, m: Message):
         ytf = f"b[height<={vid_format}]/bv[height<={vid_format}]+ba"  
         command_to_exec.extend(["-f",ytf,"-o",name+".%(ext)s", ])
       elif ".pdf" in url:
-          command_to_exec.extend(['yt-dlp','-o',f'{name}.pdf',url])
+          command_to_exec.extend(["-o", f"{name}.pdf"])
       else:
         ytf = f"{ytf}/b[height<={vid_format}]/bv[height<={vid_format}]+ba/b/bv+ba"  
       command_to_exec.extend(["-f",ytf,"-o",name+".%(ext)s"])
@@ -208,7 +209,7 @@ async def account_login(bot: Client, m: Message):
         start_time = time.time()
         cc = f'{str(count).zfill(2)}. {name} - {vid_format}p\n\n**Batch »** {mm}\n**Dowloaded By »** {raw_text0}'
         try:
-          duration, width, height = get_video_attributes(path)
+          duration, width, height = get_video_attributes(name+".mp4")
         except:
             duration = width = height = 0
             pass
@@ -237,7 +238,9 @@ async def cancel(_, m):
     return
 @bot.on_message(filters.command("restart"))
 async def restart_handler(_, m):
-    await m.reply_text("Restarted!", True)
+    if Config.AUTH_USERS and str(m.from_user.id) not in [x.strip() for x in Config.AUTH_USERS.split(",")]:
+        return await m.reply_text("Not authorized.")
+    await m.reply_text("Restarting!")
     os.execl(sys.executable, sys.executable, *sys.argv)
 @bot.on_message(filters.command(["cpd"]))
 async def account_login(bot: Client, m: Message):
@@ -253,9 +256,7 @@ async def account_login(bot: Client, m: Message):
         with open(x, "r") as f:
             content = f.read()
         content = content.split("\n")
-        links = []
-        for i in content:
-            links.append(i.split(":", 1))
+        links = parse_links("\n".join(content))
         os.remove(x)
         # print(len(links))
     except:
@@ -293,7 +294,7 @@ async def account_login(bot: Client, m: Message):
         getstatusoutput(f"wget '{thumb}' -O 'thumb.jpg'")
         thumb = "thumb.jpg"
     else:
-        thumb == "no"
+        thumb = "no"
 
     if raw_text == '0':
         count = 1
@@ -604,9 +605,7 @@ async def account_login(bot: Client, m: Message):
         with open(x, "r") as f:
             content = f.read()
         content = content.split("\n")
-        links = []
-        for i in content:
-            links.append(i.split(":", 1))
+        links = parse_links("\n".join(content))
         os.remove(x)
         # print(len(links))
     except:
@@ -644,7 +643,7 @@ async def account_login(bot: Client, m: Message):
         getstatusoutput(f"wget '{thumb}' -O 'thumb.jpg'")
         thumb = "thumb.jpg"
     else:
-        thumb == "no"
+        thumb = "no"
 
     if raw_text == '0':
         count = 1
@@ -804,7 +803,7 @@ async def account_login(bot: Client, m: Message):
         getstatusoutput(f"wget '{thumb}' -O 'thumb.jpg'")
         thumb = "thumb.jpg"
     else:
-        thumb == "no"
+        thumb = "no"
 
     try:
         for count, i in enumerate(range(int(raw_text) - 1, len(content)),
