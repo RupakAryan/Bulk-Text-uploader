@@ -1,9 +1,8 @@
-FROM python:3.9.7-slim-buster
-
-WORKDIR .
+FROM python:3.11-slim-bookworm
+WORKDIR /app
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg aria2 ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-
-RUN pip3 install -r requirements.txt
-
-CMD ["python3", "main.py"]
-
+CMD ["python", "main.py"]
