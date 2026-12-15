@@ -842,4 +842,23 @@ async def account_login(bot: Client, m: Message):
         await m.reply_text(str(e))
     await m.reply_text("Done")
 print("Successfully deployed bot")    
+
+@bot.on_message(filters.command("extract") & filters.private)
+async def extract_txt(client: Client, message: Message):
+    """Convert pasted public URLs into uploader-compatible titled TXT."""
+    from io import BytesIO
+    raw = message.text.partition(" ")[2]
+    if not raw.strip():
+        await message.reply_text("Usage: /extract\\nLecture 1: https://example.org/video.mp4")
+        return
+    links = parse_links(raw)
+    if not links:
+        await message.reply_text("No valid http(s) URLs were found.")
+        return
+    content = "\\n".join(f"{title}: {url}" for title, url in links)
+    file_obj = BytesIO(content.encode("utf-8"))
+    file_obj.name = "extracted_links.txt"
+    await client.send_document(message.chat.id, file_obj,
+                               caption=f"Extracted {len(links)} links. Send this TXT to your uploader bot.")
+
 bot.run()
